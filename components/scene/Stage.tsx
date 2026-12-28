@@ -39,10 +39,12 @@ export function Stage() {
       for (const el of sections()) s += Math.min(1, Math.max(0, (h - el.getBoundingClientRect().top) / h));
       stage.scroll = s;
     };
-    const onMove = (e: PointerEvent) => { if (e.pointerType === 'touch') return; stage.touched = true; stage.mx = (e.clientX / innerWidth) * 2 - 1; stage.my = (e.clientY / innerHeight) * 2 - 1; };
+    const onMove = (e: PointerEvent) => { stage.touched = true; stage.mx = (e.clientX / innerWidth) * 2 - 1; stage.my = (e.clientY / innerHeight) * 2 - 1; };
+    // On a phone the tiles float under a finger and settle when it lifts
+    const onLift = (e: PointerEvent) => { if (e.pointerType === 'touch') stage.touched = false; };
     const onHide = () => { stage.paused = document.hidden; };
-    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); addEventListener('pointermove', onMove, { passive: true }); document.addEventListener('visibilitychange', onHide); onScroll();
-    return () => { clearTimeout(id); removeEventListener('site:open', onOpen); removeEventListener('site:open', later); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onHide); };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); addEventListener('pointermove', onMove, { passive: true }); addEventListener('pointerdown', onMove, { passive: true }); addEventListener('pointerup', onLift); addEventListener('pointercancel', onLift); document.addEventListener('visibilitychange', onHide); onScroll();
+    return () => { clearTimeout(id); removeEventListener('site:open', onOpen); removeEventListener('site:open', later); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); removeEventListener('pointermove', onMove); removeEventListener('pointerdown', onMove); removeEventListener('pointerup', onLift); removeEventListener('pointercancel', onLift); document.removeEventListener('visibilitychange', onHide); };
   }, []);
   return (
     <div className={`pointer-events-none inset-x-0 top-0 -z-10 h-svh ${mode === 'none' ? 'absolute' : 'fixed'}`} aria-hidden="true">
