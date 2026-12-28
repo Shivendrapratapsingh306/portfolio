@@ -114,6 +114,9 @@ export function Portrait({ still }: { still: boolean }) {
     u.uAlpha.value = still ? shown * (s < 1.2 ? 1 : spots.dim) : THREE.MathUtils.lerp(s > 2.2 ? 0.34 : 0.55, s < 1.2 ? 1 : spots.dim, shown);
     u.uPlace.value.set(spot[0], spot[1], spot[2]); u.uTilt.value.set(live.mx * -0.1 + Math.sin(u.uTime.value * 0.35) * 0.02, live.my * 0.04);
     u.uPixels.value = (state.size.height * state.viewport.dpr * 8.2) / VIEW;
+    const reach = spot[2] * 0.5, px = (stage.mx * VIEW * state.size.width) / state.size.height / 2 - spot[0], py = (-stage.my * VIEW) / 2 - spot[1];
+    const near = !still && shown > 0.9 && stage.touched && Math.abs(px) < reach * 0.62 && Math.abs(py) < reach * 0.95;
+    if (near !== stage.near) { stage.near = near; dispatchEvent(new Event('portrait:near')); }
     live.push = damp(live.push, stage.touched && shown > 0.9 ? 1 : 0, 4, dt);
     u.uMouse.value.set((live.mx * VIEW * state.size.width) / state.size.height / 2, (-live.my * VIEW) / 2, live.push);
   });

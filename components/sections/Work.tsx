@@ -44,8 +44,8 @@ export function Work() {
         <li className="wide:w-[30vw]"><Title text="Selected work" className="text-[clamp(3.25rem,7.4vw,8rem)] leading-[0.92] tracking-[-0.03em]" /><Rise i={2} className="mt-6 max-w-[24em] text-white/75">Three products from 2026. Open one to try its main idea, not just read about it.</Rise></li>
         {projects.map(p => (
           <li key={p.slug} className="wide:w-[min(56vw,104svh)]">
-            <article className="group relative">
-              <motion.div layoutId={`shot-${p.slug}`} transition={{ duration: 0.9, ease }} data-cursor="View" className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface">
+            <article data-cursor="View" className="group relative">
+              <motion.div layoutId={`shot-${p.slug}`} transition={{ duration: 0.9, ease }} data-frame className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface">
                 <img src={p.image} width={1600} height={1000} alt={p.alt} loading="lazy" className="shift size-full scale-[1.05] object-cover" />
                 <Ripple src={p.image} />
               </motion.div>

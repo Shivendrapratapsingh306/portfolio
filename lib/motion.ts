@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 export const calm = () => typeof window !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Shared between the page and the 3D scene. Plain values, so scrolling never re-renders React. */
-export const stage = { scroll: 0, mx: 0, my: 0, paused: false, ready: false, open: false, touched: false };
+export const stage = { scroll: 0, mx: 0, my: 0, paused: false, ready: false, open: false, touched: false, near: false };
 
 /** Adds the class "shown" the first time an element enters the screen. */
 export function useShown<T extends HTMLElement>() {
