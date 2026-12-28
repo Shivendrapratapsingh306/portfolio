@@ -2,9 +2,9 @@
 
 **Live site: [portfolio-k5bi.vercel.app](https://portfolio-k5bi.vercel.app/)**
 
-[![The portfolio's home page, with a 3D sculpture of stacked plates](public/preview.jpg)](https://portfolio-k5bi.vercel.app/)
+[![The portfolio's home page, with a portrait made of small tiles](public/preview.jpg)](https://portfolio-k5bi.vercel.app/)
 
-My portfolio as a designer and full stack developer. A 3D sculpture follows the mouse and changes shape as you scroll. Each project opens into a case study with a small demo to try.
+My portfolio as a designer and full stack developer. Thousands of small 3D tiles, cut from my own project screens, gather into my portrait and fly apart as you scroll. Each project opens into a case study with a small demo to try.
 
 ## Projects in it
 
@@ -32,7 +32,7 @@ Then open the address shown in the terminal.
     app/                  pages, page titles, sitemap
       work/[slug]/        one page for each project
     components/
-      scene/              the 3D sculpture
+      scene/              the 3D portrait
       sections/           hero, work, about, skills, contact, case study
       demos/              the small "Try it" demos
       ui/                 loader, cursor, buttons, smooth scroll

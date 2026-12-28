@@ -12,8 +12,8 @@ class Safe extends Component<{ children: ReactNode }, { bad: boolean }> {
   componentDidCatch() { dispatchEvent(new Event('scene:ready')); }
   render() { return this.state.bad ? <Fallback /> : this.props.children; }
 }
-/** A still picture of the sculpture, for devices that cannot run 3D smoothly. */
-const Fallback = () => <img src="images/sculpture.webp" alt="" className="absolute right-[12%] top-[74px] h-[max(185px,calc(100svh-525px))] max-h-[50svh] opacity-80 md:right-[9%] md:max-h-none md:top-1/2 md:h-[78%] md:-translate-y-1/2 md:translate-x-0" />;
+/** A still picture of the portrait, for devices that cannot run 3D smoothly. */
+const Fallback = () => <img src="images/portrait.webp" alt="" className="absolute left-1/2 top-[66px] h-[max(210px,calc(100svh-455px))] max-h-[70vw] w-auto -translate-x-1/2 md:bottom-0 md:left-auto md:right-0 md:top-auto md:h-[90svh] md:max-h-[48vw] md:translate-x-0" />;
 
 /** False when there is no WebGL, or when the browser would have to draw it without a graphics card. */
 const has3D = () => {
@@ -31,16 +31,18 @@ export function Stage() {
     if (!small) id = setTimeout(() => setMode('full'), 60);
     else { dispatchEvent(new Event('scene:ready')); if (document.documentElement.dataset.open) later(); else addEventListener('site:open', later, { once: true }); }
 
+    // The tiles start to gather when the counter has lifted
+    const onOpen = () => { stage.open = true; }; if (document.documentElement.dataset.open) onOpen(); else addEventListener('site:open', onOpen, { once: true });
     const sections = () => [...document.querySelectorAll<HTMLElement>('[data-form]')];
     const onScroll = () => {
       let s = 0; const h = innerHeight;
       for (const el of sections()) s += Math.min(1, Math.max(0, (h - el.getBoundingClientRect().top) / h));
       stage.scroll = s;
     };
-    const onMove = (e: PointerEvent) => { stage.mx = (e.clientX / innerWidth) * 2 - 1; stage.my = (e.clientY / innerHeight) * 2 - 1; };
+    const onMove = (e: PointerEvent) => { if (e.pointerType === 'touch') return; stage.touched = true; stage.mx = (e.clientX / innerWidth) * 2 - 1; stage.my = (e.clientY / innerHeight) * 2 - 1; };
     const onHide = () => { stage.paused = document.hidden; };
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); addEventListener('pointermove', onMove, { passive: true }); document.addEventListener('visibilitychange', onHide); onScroll();
-    return () => { clearTimeout(id); removeEventListener('site:open', later); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onHide); };
+    return () => { clearTimeout(id); removeEventListener('site:open', onOpen); removeEventListener('site:open', later); removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onHide); };
   }, []);
   return (
     <div className={`pointer-events-none inset-x-0 top-0 -z-10 h-svh ${mode === 'none' ? 'absolute' : 'fixed'}`} aria-hidden="true">

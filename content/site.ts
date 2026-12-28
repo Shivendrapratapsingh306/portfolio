@@ -23,7 +23,7 @@ export type Project = {
 };
 
 export const site = {
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-k5bi.vercel.app',
   name: 'Shivendra Pratap Singh',
   role: 'Designer and full stack developer',
   line: 'I design interfaces and build the code behind them.',

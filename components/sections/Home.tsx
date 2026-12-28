@@ -20,7 +20,7 @@ export function Hero() {
     <section id="top" className="gutter relative flex min-h-svh flex-col justify-end pb-[clamp(28px,5vh,56px)] pt-28">
       <Title as="h1" text={site.name} className="max-w-[7.2em] text-huge" />
       <div className="mt-[clamp(24px,4vh,48px)] flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
-        <Rise i={5} className="max-w-[35em]"><p className="text-lead">{site.line}</p><p className="mt-2 text-white/75">{site.intro}</p></Rise>
+        <Rise i={5} className="max-w-[32em]"><p className="text-lead">{site.line}</p><p className="mt-2 text-white/75">{site.intro}</p></Rise>
         <Rise i={7} className="flex flex-wrap gap-3"><LinkButton solid href="#work">View work</LinkButton><LinkButton href={site.resume}>Download resume</LinkButton>{site.booking ? <LinkButton href={site.booking}>Book a call</LinkButton> : <CopyEmail />}</Rise>
       </div>
     </section>

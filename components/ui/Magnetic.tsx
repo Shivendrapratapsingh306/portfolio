@@ -2,7 +2,7 @@
 import { type AnchorHTMLAttributes, type ButtonHTMLAttributes, type PointerEvent, useRef } from 'react';
 import { calm } from '@/lib/motion';
 
-const look = (solid?: boolean) => `inline-flex min-h-12 items-center rounded-full px-6 text-[16px] font-medium transition-[transform,background-color,color,border-color] duration-500 ease-out-soft ${solid ? 'bg-text text-bg hover:bg-accent' : 'border border-white/25 hover:border-text'}`;
+const look = (solid?: boolean) => `inline-flex min-h-12 items-center rounded-full px-6 text-[16px] font-medium transition-[transform,background-color,color,border-color] duration-500 ease-out-soft ${solid ? 'bg-text text-bg hover:bg-accent' : 'border border-white/25 bg-bg hover:border-text'}`;
 
 /** Buttons lean a little towards the pointer. */
 function useMagnet<T extends HTMLElement>() {

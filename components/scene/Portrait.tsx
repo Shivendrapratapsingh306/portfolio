@@ -1,0 +1,113 @@
+'use client';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
+import { stage } from '@/lib/motion';
+import { cols, depth, light, rows } from './portrait';
+
+const bytes = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+/** What the camera sees at the portrait's distance, in 3D units. Matches the camera in Scene.tsx. */
+const VIEW = 2 * 8.2 * Math.tan((19 * Math.PI) / 180);
+const ramp = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+const vertex = /* glsl */ `
+attribute vec3 home; attribute vec3 away; attribute vec4 info; // info: brightness, two random numbers, picture number
+uniform float uForm, uFly, uTime, uCell, uSpare; uniform vec3 uPlace; uniform vec2 uTilt; uniform vec3 uMouse;
+varying vec2 vUv; varying float vLight, vFade, vKind;
+void main() {
+  // Tiles arrive one after another
+  float t = clamp(uForm * 1.6 - info.y * 0.6, 0.0, 1.0); t = t * t * (3.0 - 2.0 * t);
+
+  // In the portrait
+  vec3 h = home; h.z += sin(uTime * 0.9 + home.x * 7.0 + home.y * 5.0) * 0.004;
+  float a = uTilt.x, b = uTilt.y;
+  h.xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * h.xz; h.yz = mat2(cos(b), -sin(b), sin(b), cos(b)) * h.yz;
+  h = h * uPlace.z + vec3(uPlace.xy, 0.0);
+  vec2 off = h.xy - uMouse.xy; float push = exp(-dot(off, off) * 5.0) * uMouse.z;
+  h.xy += normalize(off + 0.0001) * push * (0.12 + 0.22 * info.z); h.z += push * (0.3 + info.y * 0.9);
+
+  // Flying through space, wrapping around so there are always some ahead
+  vec3 f = away; f.z = mod(away.z + uFly * 5.0 + uTime * 0.16, 18.0) - 10.0;
+  f.xy += vec2(sin(uTime * 0.2 + info.y * 40.0), cos(uTime * 0.17 + info.z * 40.0)) * 0.12;
+
+  vec3 p = mix(f, h, t); p.z += sin(t * 3.14159) * (0.6 + info.z * 1.2);
+  float seen = step(info.z, uSpare);
+  float size = mix(seen * (0.03 + 0.055 * info.y), uCell * uPlace.z * mix(0.14, 1.0, pow(info.x, 0.56)), t);
+  float r = (1.0 - t) * (info.y - 0.5) * 2.4; vec2 q = position.xy * vec2(1.0, 0.86); q = mat2(cos(r), -sin(r), sin(r), cos(r)) * q;
+  vec4 mv = viewMatrix * vec4(p, 1.0); mv.xy += q * size;
+  gl_Position = projectionMatrix * mv;
+  vUv = (vec2(mod(info.w, 8.0), floor(info.w / 8.0)) + uv * 0.94 + 0.03) / 8.0;
+  vLight = mix(0.75, mix(0.42, 1.1, info.x), t); vKind = info.y;
+  vFade = mix(smoothstep(-10.0, -3.0, p.z) * (1.0 - smoothstep(2.5, 5.5, p.z)), 1.0, t);
+}`;
+const fragment = /* glsl */ `
+uniform sampler2D uTiles; uniform float uHasTiles, uAlpha;
+varying vec2 vUv; varying float vLight, vFade, vKind;
+void main() {
+  vec3 plain = vec3(0.95, 0.93, 0.89), c = mix(plain, texture2D(uTiles, vUv).rgb, uHasTiles * step(vKind, 0.62) * 0.8);
+  if (vKind > 0.98) c = vec3(0.90, 0.67, 0.28);
+  gl_FragColor = vec4(c * vLight, vFade * uAlpha);
+}`;
+
+/** Thousands of small tiles that gather into a portrait, and fly apart as you scroll. */
+export function Portrait({ still }: { still: boolean }) {
+  const W = useThree(s => s.size.width), H = useThree(s => s.size.height);
+
+  const [geometry, material] = useMemo(() => {
+    const L = bytes(light), D = bytes(depth), home: number[] = [], away: number[] = [], info: number[] = [];
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = y * cols + x; if (!L[i]) continue;
+      // The lower edge breaks up instead of ending in a straight line
+      const low = (y / rows - 0.8) / 0.2; if (low > 0 && rnd() < low * low * 0.9) continue;
+      home.push((x + 0.5 - cols / 2) / rows, 0.5 - (y + 0.5) / rows, (D[i] / 255 - 0.6) * 0.15);
+      away.push((rnd() - 0.5) * 15, (rnd() - 0.5) * 9.5, rnd() * 18);
+      info.push((L[i] - 1) / 254 * (low > 0 ? 1 - low * 0.55 : 1), rnd(), rnd(), Math.floor(rnd() * 64));
+    }
+    const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(1, 1);
+    g.index = quad.index; g.setAttribute('position', quad.attributes.position); g.setAttribute('uv', quad.attributes.uv);
+    g.setAttribute('home', new THREE.InstancedBufferAttribute(new Float32Array(home), 3));
+    g.setAttribute('away', new THREE.InstancedBufferAttribute(new Float32Array(away), 3));
+    g.setAttribute('info', new THREE.InstancedBufferAttribute(new Float32Array(info), 4));
+    g.instanceCount = home.length / 3;
+    const m = new THREE.ShaderMaterial({
+      vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false,
+      uniforms: { uForm: { value: 0 }, uFly: { value: 0 }, uTime: { value: 0 }, uCell: { value: 1 / rows }, uSpare: { value: 0.055 }, uPlace: { value: new THREE.Vector3() }, uTilt: { value: new THREE.Vector2() }, uMouse: { value: new THREE.Vector3(99, 99, 0) }, uTiles: { value: null }, uHasTiles: { value: 0 }, uAlpha: { value: 1 } },
+    });
+    return [g, m] as const;
+  }, []);
+
+  useEffect(() => {
+    const u = material.uniforms;
+    const pic = new THREE.TextureLoader().load('images/tiles.webp', t => { t.colorSpace = THREE.NoColorSpace; u.uTiles.value = t; u.uHasTiles.value = 1; });
+    return () => { pic.dispose(); geometry.dispose(); material.dispose(); };
+  }, [geometry, material]);
+
+  // Where the portrait stands: [x, y, height] in the hero and in the About section
+  const spots = useMemo(() => {
+    const px = VIEW / H, wide = W / H > 1.05, half = (W / 2) * px;
+    if (wide) { const a = VIEW * 0.9, b = VIEW * 0.72; return { hero: [Math.max(0.6, half - a * 0.56), -VIEW / 2 + a / 2 - 0.05, a], about: [half - b * 0.55, -0.1, b], dim: 0.9 }; }
+    // On phones it fits between the menu and the text
+    const tall = Math.min(W * 0.86, Math.max(210, H - 455)), top = 66;
+    return { hero: [0, VIEW / 2 - (top + tall / 2) * px, tall * px], about: [0, VIEW * 0.2, Math.min(W * 0.8, H * 0.42) * px], dim: 0.42 };
+  }, [W, H]);
+
+  const live = useMemo(() => ({ scroll: 0, mx: 0, my: 0, enter: still ? 1 : 0, push: 0 }), [still]);
+  useFrame((state, raw) => {
+    if (stage.paused) return;
+    const dt = Math.min(raw, 0.05), u = material.uniforms, damp = THREE.MathUtils.damp;
+    live.scroll = still ? stage.scroll : damp(live.scroll, stage.scroll, 5, dt);
+    live.mx = still ? 0 : damp(live.mx, stage.mx, 3.5, dt); live.my = still ? 0 : damp(live.my, stage.my, 3.5, dt);
+    if (stage.open && live.enter < 1) live.enter = Math.min(1, live.enter + dt / 2.6);
+    const s = live.scroll, inHero = 1 - ramp(0.04, 0.62, s), inAbout = ramp(1.35, 1.95, s) * (1 - ramp(2.2, 2.75, s)), spot = s < 1.2 ? spots.hero : spots.about;
+    const shown = s < 1.2 ? inHero : inAbout;
+    u.uForm.value = still ? 1 : shown * ramp(0, 1, live.enter);
+    u.uFly.value = still ? 0 : s; if (!still) u.uTime.value += dt;
+    // Between portraits the tiles are quieter, so the text stays easy to read
+    u.uAlpha.value = still ? shown * (s < 1.2 ? 1 : spots.dim) : THREE.MathUtils.lerp(s > 2.2 ? 0.34 : 0.55, s < 1.2 ? 1 : spots.dim, shown);
+    u.uPlace.value.set(spot[0], spot[1], spot[2]); u.uTilt.value.set(live.mx * -0.26 + Math.sin(u.uTime.value * 0.35) * 0.05, live.my * 0.09);
+    live.push = damp(live.push, stage.touched && shown > 0.9 ? 1 : 0, 4, dt);
+    u.uMouse.value.set((live.mx * VIEW * state.size.width) / state.size.height / 2, (-live.my * VIEW) / 2, live.push);
+  });
+  return <mesh geometry={geometry} material={material} frustumCulled={false} />;
+}
