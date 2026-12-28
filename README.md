@@ -4,7 +4,7 @@
 
 [![The portfolio's home page, with a portrait made of small tiles](public/preview.jpg)](https://portfolio-k5bi.vercel.app/)
 
-My portfolio as a designer and full stack developer. Thousands of small 3D tiles, cut from my own project screens, gather into my portrait and fly apart as you scroll. Each project opens into a case study with a small demo to try.
+My portfolio as a designer and full stack developer. Thousands of small 3D tiles, cut from my own project screens, gather into my portrait and fly apart as you scroll. My projects then fly towards you out of the dark, and each one opens into a case study with a small demo to try.
 
 ## Projects in it
 

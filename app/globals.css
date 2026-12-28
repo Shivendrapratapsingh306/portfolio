@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import '../styles/tokens.css';
 
-/* Wide screens that allow motion get the sideways project showcase; everyone else gets a normal list */
-@custom-variant wide (@media (min-width: 1000px) and (prefers-reduced-motion: no-preference));
 
 html { background: var(--color-bg); color: var(--color-text); color-scheme: dark; }
 html.lenis, html.lenis body { height: auto; }
@@ -12,6 +10,7 @@ body { font-family: var(--font-sans); font-size: 17px; line-height: 1.6; overflo
 h1, h2, h3 { font-weight: 400; text-wrap: balance; }
 ::selection { background: var(--color-accent); color: #0b0b0c; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+.panel:focus-visible { outline: none; }
 button { cursor: pointer; }
 
 /* Tile cursor. The normal pointer is hidden only while the tile is on screen to replace it */
@@ -38,6 +37,37 @@ button { cursor: pointer; }
 @utility label { font-size: var(--text-label); line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted); }
 @utility gutter { padding-inline: var(--gutter); }
 @utility section { padding-block: var(--section); }
+
+/* Project flight. Without motion, or on a very short screen, the same projects are a normal list */
+.flight { overflow-x: clip; padding: var(--section) var(--gutter); }
+.flight-list { display: grid; gap: 80px; margin-top: 64px; }
+.flight-card { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 12px; background: var(--color-surface); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12); cursor: pointer; }
+.flight-small, .flight-bar { display: none; }
+.flight-info { display: grid; gap: 14px; margin-top: 20px; }
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) {
+  .flight { height: 560svh; padding: 0; overflow: visible; }
+  .flight-pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+  .flight-title { position: absolute; left: 0; top: 0; width: 100vw; text-align: center; opacity: 0; will-change: transform; }
+  .flight-list { display: block; margin: 0; }
+  .flight-card { position: absolute; left: 0; top: 0; width: min(56vw, 92svh, 1080px); visibility: hidden; will-change: transform; }
+  .flight-small { display: block; width: calc(var(--w) * 100vw); max-width: 620px; }
+  .flight-info { position: absolute; z-index: 2000; left: var(--gutter); right: calc(var(--gutter) + 230px); bottom: clamp(20px, 4vh, 44px); margin: 0; display: flex; align-items: end; gap: 28px; opacity: 0; transform: translateY(18px); pointer-events: none; transition: opacity 0.35s, transform 0.6s var(--ease-out-soft); }
+  .flight-info.is-now { opacity: 1; transform: none; pointer-events: auto; }
+  .flight-pin::after { content: ''; position: absolute; z-index: 1900; inset: auto 0 0; height: 38%; pointer-events: none; background: linear-gradient(transparent, rgb(11 11 12 / 0.9) 62%); }
+  .flight-bar { position: absolute; z-index: 2001; right: var(--gutter); bottom: clamp(20px, 4vh, 44px); display: flex; align-items: center; gap: 20px; font-size: 16px; transition: opacity 0.3s; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 480px) and (max-width: 819px) {
+  .flight-card { width: 88vw; }
+  .flight-small { width: calc(var(--w) * 170vw); }
+  .flight-pin::after { height: 46%; }
+  .flight-info { right: var(--gutter); bottom: 92px; display: grid; gap: 12px; }
+  .flight-bar { left: var(--gutter); justify-content: space-between; }
+}
+/* An open project sits on the left, and the scene stays in view on the right */
+@media (min-width: 1000px) and (min-height: 480px) and (prefers-reduced-motion: no-preference) {
+  .panel-rest { left: 68vw; }
+  .panel { width: 68vw; box-shadow: 1px 0 0 rgb(255 255 255 / 0.12); --gutter: clamp(24px, 3vw, 56px); --text-huge: clamp(3.25rem, 7.4vw, 8rem); }
+}
 
 /* Film grain and vignette: drawn in CSS so they cost almost nothing */
 .film { position: fixed; inset: 0; z-index: 40; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 62%, rgb(0 0 0 / 0.42)); }

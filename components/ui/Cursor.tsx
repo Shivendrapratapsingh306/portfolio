@@ -87,10 +87,10 @@ export function Cursor() {
     }
 
     size(); addEventListener('resize', size); addEventListener('pointermove', move, { passive: true }); addEventListener('pointerdown', press); addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
-    addEventListener('scroll', scrolled, { passive: true, capture: true }); root.addEventListener('pointerleave', leave); addEventListener('portrait:near', wake);
+    addEventListener('scroll', scrolled, { passive: true, capture: true }); root.addEventListener('pointerleave', leave); addEventListener('portrait:near', wake); addEventListener('cursor:look', scrolled);
     return () => {
       cancelAnimationFrame(id); leave(); removeEventListener('resize', size); removeEventListener('pointermove', move); removeEventListener('pointerdown', press); removeEventListener('pointerup', lift); removeEventListener('pointercancel', lift);
-      removeEventListener('scroll', scrolled, { capture: true }); root.removeEventListener('pointerleave', leave); removeEventListener('portrait:near', wake);
+      removeEventListener('scroll', scrolled, { capture: true }); root.removeEventListener('pointerleave', leave); removeEventListener('portrait:near', wake); removeEventListener('cursor:look', scrolled);
     };
   }, []);
 

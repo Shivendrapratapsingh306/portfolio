@@ -23,7 +23,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${grotesk.variable}`}>
       <body>
-        <noscript><style>{'.rise,.word>span{opacity:1!important;transform:none!important;filter:none!important}.preloader{display:none!important}'}</style></noscript>
+        <noscript><style>{'.rise,.word>span{opacity:1!important;transform:none!important;filter:none!important}.preloader{display:none!important}.flight{height:auto!important}.flight-pin{position:static!important;height:auto!important}.flight-title,.flight-card,.flight-info{position:static!important;visibility:visible!important;opacity:1!important;transform:none!important}.flight-small{display:none!important}'}</style></noscript>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
         {children}
         <div className="film" aria-hidden="true" />

@@ -12,6 +12,7 @@ export type Project = {
   tags: string[];
   image: string;
   alt: string;
+  screens: string[];   // more pictures that fly past around the project
   live: string;
   code: string;
   problem: string;
@@ -60,6 +61,7 @@ export const projects: Project[] = [
     team: 'Four people. Teammates took the quiz, resume analysis, and the admin panel and backend.',
     tags: ['Next.js', 'FastAPI', 'Gemini', 'MediaPipe'],
     image: 'images/oracy.webp', alt: 'Oracy coaching report with practice, speech and camera scores',
+    screens: ['images/fly-oracy-1.webp', 'images/fly-oracy-2.webp', 'images/fly-oracy-3.webp', 'images/fly-oracy-4.webp'],
     live: 'https://oracy-novfinal.vercel.app', code: 'https://github.com/Shivendrapratapsingh306/oracy_novfinal',
     problem: 'AI feedback sounds confident even when it is wrong. If a practice tool praises something you never said, you stop trusting the whole report.',
     decisions: [
@@ -79,6 +81,7 @@ export const projects: Project[] = [
     team: 'Five people. Teammates worked on matching, teams and safety, and the chat server.',
     tags: ['React', 'Tailwind CSS', 'Socket.io', 'MongoDB'],
     image: 'images/teamup.webp', alt: 'TeamUp chat between two matched teammates',
+    screens: ['images/fly-teamup-1.webp', 'images/fly-teamup-2.webp', 'images/fly-teamup-3.webp', 'images/fly-teamup-4.webp'],
     live: 'https://teamup-sigma-rouge.vercel.app/', code: 'https://github.com/Shivendrapratapsingh306/fullstack_9dec',
     problem: 'Most matching tools pair people who are alike. In a hackathon that gives you two frontend developers and no backend.',
     decisions: [
@@ -98,6 +101,7 @@ export const projects: Project[] = [
     team: 'Solo project for a made-up brand.',
     tags: ['Three.js', 'JavaScript', 'Vite'],
     image: 'images/sipora.webp', alt: 'Five Sipora bottles in blue, silver, black, green and pink',
+    screens: ['images/fly-sipora-1.webp', 'images/fly-sipora-2.webp', 'images/fly-sipora-3.webp', 'images/fly-sipora-4.webp'],
     live: 'https://sipora-bottle-1d1249.netlify.app/', code: 'https://github.com/Shivendrapratapsingh306/Sipora',
     problem: 'Product photos are flat, and a ready-made 3D model can be heavy to load. Sipora shows a bottle you can turn and customise without downloading a model file.',
     decisions: [

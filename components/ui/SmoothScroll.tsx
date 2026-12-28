@@ -7,7 +7,7 @@ import { calm } from '@/lib/motion';
 
 let lenis: Lenis | null = null;
 export const lockScroll = (on: boolean) => { if (lenis) { if (on) lenis.stop(); else lenis.start(); } document.documentElement.style.overflow = on ? 'hidden' : ''; };
-export const scrollTo = (y: number | HTMLElement) => { if (lenis) lenis.scrollTo(y, { duration: 1.2 }); else if (typeof y === 'number') window.scrollTo(0, y); else y.scrollIntoView(); };
+export const scrollTo = (y: number | HTMLElement, then?: () => void, duration = 1.2) => { if (lenis) { lenis.scrollTo(y, { duration, onComplete: () => then?.() }); return; } if (typeof y === 'number') window.scrollTo(0, y); else y.scrollIntoView(); then?.(); };
 
 export function SmoothScroll() {
   useEffect(() => {
