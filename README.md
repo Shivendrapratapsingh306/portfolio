@@ -1,48 +1,44 @@
 # Shivendra Pratap Singh, portfolio
 
-A dark, 3D portfolio built with Next.js, TypeScript, Tailwind CSS, React Three Fiber, GSAP, Framer Motion and Lenis.
+**Live site: [portfolio-k5bi.vercel.app](https://portfolio-k5bi.vercel.app/)**
 
-## Run it
+[![The portfolio's home page, with a 3D sculpture of stacked plates](public/preview.jpg)](https://portfolio-k5bi.vercel.app/)
+
+My portfolio as a designer and full stack developer. A 3D sculpture follows the mouse and changes shape as you scroll. Each project opens into a case study with a small demo to try.
+
+## Projects in it
+
+- [Oracy](https://portfolio-k5bi.vercel.app/work/oracy): AI interview practice with feedback you can check
+- [TeamUp](https://portfolio-k5bi.vercel.app/work/teamup): finds hackathon teammates who fill your gaps
+- [Sipora](https://portfolio-k5bi.vercel.app/work/sipora): a 3D bottle built entirely in code
+
+## Built with
+
+Next.js, TypeScript, Tailwind CSS, React Three Fiber, GSAP, Framer Motion and Lenis. Hosted on Vercel.
+
+If a device cannot run 3D smoothly, the site shows a still picture instead. It also respects the reduced motion setting.
+
+## Run it on your computer
 
 You need Node.js 20 or newer.
 
     npm install
     npm run dev
 
-Open http://localhost:3000.
-
-## Change the words
-
-Everything is in `content/site.ts`: your name, links, about text, skills and projects.
-Leave a value as `''` to hide its button, such as `linkedin` or `booking`.
+Then open the address shown in the terminal.
 
 ## Folders
 
     app/                  pages, page titles, sitemap
       work/[slug]/        one page for each project
     components/
-      scene/              the 3D sculpture (forms.ts holds its five shapes)
+      scene/              the 3D sculpture
       sections/           hero, work, about, skills, contact, case study
       demos/              the small "Try it" demos
-      ui/                 loader, cursor, buttons, heading animation, smooth scroll
-    content/site.ts       all the words
+      ui/                 loader, cursor, buttons, smooth scroll
+    content/site.ts       all the text on the site
     styles/tokens.css     colours, type sizes, spacing
     public/               images, fonts, resume
-
-## Put it online with Vercel
-
-1. Push this folder to a GitHub repo.
-2. In Vercel choose Add New, then Project, and import the repo. The settings are found automatically.
-3. Under Environment Variables add `NEXT_PUBLIC_SITE_URL` with your live address, such as https://your-name.vercel.app. Link previews and the sitemap need it.
-4. Press Deploy.
-
-## Before you share it
-
-- [ ] Read every line in `content/site.ts` and check that it is true
-- [ ] Open the live site on your own phone and laptop, and scroll to the end
-- [ ] Run Lighthouse on the live site
-- [ ] Send yourself the link on WhatsApp and check the preview image
-- [ ] Press every button, including Download resume
 
 ## Credits
 
